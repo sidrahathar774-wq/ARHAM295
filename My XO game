@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>ARHAM295 XO AI</title>
+
+  <style>
+    body {
+      margin: 0;
+      background: linear-gradient(135deg, #09001f, #22005c);
+      color: white;
+      font-family: Arial, sans-serif;
+      text-align: center;
+    }
+
+    h1 {
+      margin-top: 30px;
+      color: #00eaff;
+      font-size: 45px;
+      text-shadow: 0 0 20px #00eaff;
+    }
+
+    #status {
+      font-size: 24px;
+      margin: 20px;
+    }
+
+    .board {
+      width: 330px;
+      height: 330px;
+      margin: 20px auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .cell {
+      background: #19194d;
+      border: 3px solid #00eaff;
+      border-radius: 15px;
+      color: white;
+      font-size: 70px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 0 15px #00eaff;
+    }
+
+    .cell:hover {
+      background: #29297a;
+    }
+
+    .restart {
+      padding: 14px 30px;
+      border: 0;
+      border-radius: 12px;
+      background: #ff1683;
+      color: white;
+      font-size: 20px;
+      cursor: pointer;
+      box-shadow: 0 0 15px #ff1683;
+    }
+
+    .info {
+      color: #aaa;
+      margin-top: 25px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <h1>❌ XO 🤖</h1>
+
+  <div id="status">Your turn! You are X</div>
+
+  <div class="board">
+    <button class="cell" onclick="playerMove(0)"></button>
+    <button class="cell" onclick="playerMove(1)"></button>
+    <button class="cell" onclick="playerMove(2)"></button>
+    <button class="cell" onclick="playerMove(3)"></button>
+    <button class="cell" onclick="playerMove(4)"></button>
+    <button class="cell" onclick="playerMove(5)"></button>
+    <button class="cell" onclick="playerMove(6)"></button>
+    <button class="cell" onclick="playerMove(7)"></button>
+    <button class="cell" onclick="playerMove(8)"></button>
+  </div>
+
+  <button class="restart" onclick="restart()">🔄 NEW GAME</button>
+
+  <div class="info">You = ❌ &nbsp;&nbsp; AI = ⭕</div>
+
+<script>
+
+let board = ["","","","","","","","",""];
+let gameOver = false;
+
+const cells = document.querySelectorAll(".cell");
+const statusText = document.getElementById("status");
+
+const winningMoves = [
+  [0,1,2],
+  [3,4,5],
+  [6,7,8],
+  [0,3,6],
+  [1,4,7],
+  [2,5,8],
+  [0,4,8],
+  [2,4,6]
+];
+
+function playerMove(position) {
+
+  if (gameOver || board[position] !== "") {
+    return;
+  }
+
+  board[position] = "X";
+  cells[position].textContent = "X";
+
+  if (winner("X")) {
+    statusText.textContent = "🎉 YOU WIN!";
+    gameOver = true;
+    return;
+  }
+
+  if (board.every(x => x !== "")) {
+    statusText.textContent = "🤝 DRAW!";
+    gameOver = true;
+    return;
+  }
+
+  statusText.textContent = "🤖 AI is thinking...";
+
+  setTimeout(aiMove, 300);
+}
+
+function aiMove() {
+
+  if (gameOver) return;
+
+  let bestScore = -Infinity;
+  let bestMove;
+
+  for (let i = 0; i < 9; i++) {
+
+    if (board[i] === "") {
+
+      board[i] = "O";
+
+      let score = minimax(board, false);
+
+      board[i] = "";
+
+      if (score > bestScore) {
+        bestScore = score;
+        bestMove = i;
+      }
+    }
+  }
+
+  board[bestMove] = "O";
+  cells[bestMove].textContent = "O";
+
+  if (winner("O")) {
+    statusText.textContent = "🤖 AI WINS!";
+    gameOver = true;
+    return;
+  }
+
+  if (board.every(x => x !== "")) {
+    statusText.textContent = "🤝 DRAW!";
+    gameOver = true;
+    return;
+  }
+
+  statusText.textContent = "Your turn! You are X";
+}
+
+function minimax(position, maximizing) {
+
+  if (winner("O")) return 10;
+  if (winner("X")) return -10;
+
+  if (position.every(x => x !== "")) {
+    return 0;
+  }
+
+  if (maximizing) {
+
+    let bestScore = -Infinity;
+
+    for (let i = 0; i < 9; i++) {
+
+      if (position[i] === "") {
+
+        position[i] = "O";
+
+        let score = minimax(position, false);
+
+        position[i] = "";
+
+        bestScore = Math.max(bestScore, score);
+      }
+    }
+
+    return bestScore;
+
+  } else {
+
+    let bestScore = Infinity;
+
+    for (let i = 0; i < 9; i++) {
+
+      if (position[i] === "") {
+
+        position[i] = "X";
+
+        let score = minimax(position, true);
+
+        position[i] = "";
+
+        bestScore = Math.min(bestScore, score);
+      }
+    }
+
+    return bestScore;
+  }
+}
+
+function winner(player) {
+
+  return winningMoves.some(combo => {
+
+    return combo.every(position => {
+      return board[position] === player;
+    });
+
+  });
+}
+
+function restart() {
+
+  board = ["","","","","","","","",""];
+  gameOver = false;
+
+  cells.forEach(cell => {
+    cell.textContent = "";
+  });
+
+  statusText.textContent = "Your turn! You are X";
+}
+
+</script>
+
+</body>
+</html>
